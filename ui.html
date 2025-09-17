@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Shimmer Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .header-icon {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+        }
+
+        .header-icon::before {
+            content: "★";
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .header-content h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .header-content p {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 16px;
+        }
+
+        .radius-section {
+            margin-bottom: 8px;
+        }
+
+        .radius-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .radius-label span:first-child {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .radius-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+        }
+
+        .slider-container {
+            position: relative;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 8px;
+        }
+
+        .slider-track {
+            height: 100%;
+            background: #333d47;
+            border-radius: 3px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: width 0.1s ease;
+        }
+
+        .slider-handle {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 18px;
+            height: 18px;
+            background: white;
+            border: 2px solid #333d47;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: left 0.1s ease;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .color-section {
+            margin-bottom: 8px;
+        }
+
+        .color-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+
+        .color-swatches {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .color-swatch.selected {
+            border-color: #4F46E5;
+        }
+
+        .color-swatch.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-swatch:nth-child(1) {
+            background-color: #e5e5e5;
+        }
+
+        .color-swatch:nth-child(2) {
+            background-color: #ffffff;
+        }
+
+        .color-swatch:nth-child(3) {
+            background-color: #4b5563;
+        }
+
+        .color-swatch:nth-child(4) {
+            background-color: #1f2937;
+        }
+
+        .selected-color {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .apply-button {
+            width: 100%;
+            background: #1f2937;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .apply-button:hover {
+            background: #111827;
+        }
+
+        .apply-button:active {
+            transform: translateY(1px);
+        }
+
+        .button-icon {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .button-icon::before {
+            content: "★";
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        /* Hidden slider input for better control */
+        .slider-input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon"></div>
+            <div class="header-content">
+                <h1>Shimmer Generator</h1>
+                <p>Convert your selected artboard to a beautiful shimmer loading element.</p>
+            </div>
+        </div>
+
+        <!-- Border Radius Section -->
+        <div class="card">
+            <div class="section-title">Border Radius</div>
+            <div class="radius-section">
+                <div class="radius-label">
+                    <span>Radius</span>
+                    <span class="radius-value" id="radiusValue">8px</span>
+                </div>
+                <div class="slider-container">
+                    <div class="slider-track" id="sliderTrack"></div>
+                    <div class="slider-handle" id="sliderHandle"></div>
+                    <input type="range" class="slider-input" id="radiusSlider" min="0" max="50" value="8">
+                </div>
+                <div class="slider-labels">
+                    <span>0px</span>
+                    <span>50px</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Color Selection Section -->
+        <div class="card">
+            <div class="section-title">Color Selection</div>
+            <div class="color-section">
+                <div class="color-label">Choose shimmer color.</div>
+                <div class="color-swatches">
+                    <div class="color-swatch selected" data-color="#e5e5e5"></div>
+                    <div class="color-swatch" data-color="#ffffff"></div>
+                    <div class="color-swatch" data-color="#4b5563"></div>
+                    <div class="color-swatch" data-color="#1f2937"></div>
+                </div>
+                <div class="selected-color">Selected: <span id="selectedColorValue">#e5e5e5</span></div>
+            </div>
+        </div>
+
+        <!-- Apply Button -->
+        <button class="apply-button" id="applyButton">
+            <div class="button-icon"></div>
+            Apply Shimmer to Selected
+        </button>
+    </div>
+
+    <script>
+        // Border radius slider functionality
+        const radiusSlider = document.getElementById('radiusSlider');
+        const radiusValue = document.getElementById('radiusValue');
+        const sliderTrack = document.getElementById('sliderTrack');
+        const sliderHandle = document.getElementById('sliderHandle');
+
+        function updateSlider(value) {
+            const percentage = (value / 50) * 100;
+            sliderTrack.style.width = percentage + '%';
+            sliderHandle.style.left = percentage + '%';
+            radiusValue.textContent = value + 'px';
+        }
+
+        radiusSlider.addEventListener('input', function() {
+            updateSlider(this.value);
+        });
+
+        // Initialize slider position
+        updateSlider(8);
+
+        // Color selection functionality
+        const colorSwatches = document.querySelectorAll('.color-swatch');
+        const selectedColorValue = document.getElementById('selectedColorValue');
+
+        colorSwatches.forEach(swatch => {
+            swatch.addEventListener('click', function() {
+                // Remove selected class from all swatches
+                colorSwatches.forEach(s => s.classList.remove('selected'));
+                // Add selected class to clicked swatch
+                this.classList.add('selected');
+                // Update selected color value
+                selectedColorValue.textContent = this.dataset.color;
+            });
+        });
+
+        // Apply button functionality
+        const applyButton = document.getElementById('applyButton');
+
+        applyButton.addEventListener('click', function() {
+            const radius = radiusSlider.value;
+            const selectedColor = document.querySelector('.color-swatch.selected').dataset.color;
+            
+            // Send data to plugin
+            parent.postMessage({
+                pluginMessage: {
+                    type: 'apply-shimmer',
+                    radius: parseInt(radius),
+                    color: selectedColor
+                }
+            }, '*');
+        });
+    </script>
+</body>
+</html>
